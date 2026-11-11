@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:11a92e8ed17dcc5b7979acc9cf57ef09f9d1a5e77799b9dfbf96bf4f92c9efad",
+  "claims": [
+    {
+      "id": "claim_84c087f65f2749b8bf613b47f43f37ee",
+      "statement": "The release-please manifest has nine independently released package baselines—Deep Agents 0.7.32, ACP 0.0.13, Code 0.2.4, Talon 0.1.0, Daytona 0.0.9, Modal 0.0.7, Runloop 0.0.7, Vercel 0.0.2, and QuickJS 0.3.11—and configuration creates separate draft Python release PRs with pre-1.0 bump behavior while delegating publication to release.yml.",
+      "evidence": [
+        {
+          "resource": "repo://.release-please-manifest.json",
+          "version": "repo-file-v1:sha256:c69767fa3c73d5353479f1d1b20b3f281feefef98a8ed22f3e1cdebf8d2a7bf7"
+        },
+        {
+          "resource": "repo://release-please-config.json",
+          "version": "repo-file-v1:sha256:c9c9e84b4d74a8842fe1f8e49cecea496d12f553fba792d382fdea6c3abaa99f"
+        }
+      ]
+    },
+    {
+      "id": "claim_be5cd56c3eeb4c2fa830fe65afeb7bca",
+      "statement": "The lockfile refresh helper computes changed manifest owners plus their reverse transitive local-source consumers and runs `uv lock` with each package’s selected Python version; the ordinary checker instead checks directly touched packages, or every discovered package when invoked without paths, and reports a concrete repair command for an out-of-date lock.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/checks/check_lockfiles_pre_commit.py",
+          "version": "repo-file-v1:sha256:06179e3332dbee392bde04770570c2d75e59d62877bfce07c7d642de87cfa213"
+        },
+        {
+          "resource": "repo://.github/scripts/checks/refresh_lockfiles.py",
+          "version": "repo-file-v1:sha256:4981d7b3656ace80e7c6a90e8282391dd4902d50dfa810e541386ac3c10d17b6"
+        }
+      ]
+    },
+    {
+      "id": "claim_ff8a04e832a641b0a6e5ac76300787c8",
+      "statement": "The targeted lock checker resolves ACP, Code, Evals, and Talon with Python 3.14 and all other discovered packages with 3.12, whereas the aggregate `libs/Makefile` maps only ACP to 3.14; targeted refresh commands therefore preserve the checker’s package-specific lock policy.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/checks/check_lockfiles_pre_commit.py",
+          "version": "repo-file-v1:sha256:06179e3332dbee392bde04770570c2d75e59d62877bfce07c7d642de87cfa213"
+        },
+        {
+          "resource": "repo://libs/Makefile",
+          "version": "repo-file-v1:sha256:b6e4f86877495eaca03b4bf28abdedc7b0f999bf08b5863fdb5446666397d6e4"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f264291e2224736bcee393fdb545d00",
+      "statement": "Code's local `make check` treats an SDK pin older than the workspace SDK as advisory but distinguishes it from malformed or unsupported version data, which exits as an indeterminate error; the release workflow is the hard gate that rejects an older Code SDK pin unless its dangerous bypass is selected.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/release/check_sdk_pin.py",
+          "version": "repo-file-v1:sha256:ad2617fe746e6ccb688778d6384fea43dec5d947490fcfcf2e7de20b102f2d22"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml",
+          "version": "repo-file-v1:sha256:b89ab2f8d1c096e483ae05566e7e9641eaf3fa1deda2c341ba80d8824ca8de99"
+        },
+        {
+          "resource": "repo://libs/code/Makefile",
+          "version": "repo-file-v1:sha256:c88666cced9fe1c76690177d407f3e9df9ad46874234d1f0e3c3dde39191372b"
+        }
+      ]
+    },
+    {
+      "id": "claim_48dc840af332466d8f938b36e42dece7",
+      "statement": "The shared CI uv setup pins uv to 0.13.6, accepts a requested Python major.minor version, enables a pruned dependency cache by default, and scopes its cache inputs to package manifests, locks, and requirements files.",
+      "evidence": [
+        {
+          "resource": "repo://.github/actions/uv_setup/action.yml",
+          "version": "repo-file-v1:sha256:93036d5f25e74dd8fd3eae1e435d16bfec8ccc78468279403b20095bc7fdea22"
+        }
+      ]
+    },
+    {
+      "id": "claim_f78ca0f47f03414eaba0cff23dafc24f",
+      "statement": "The release-please scope guard runs its detector and configuration from the trusted PR base revision, fails closed if GitHub’s changed-file list is incomplete, and requires an explicit `ci:allow-lockfile-release` label to acknowledge detected bump-worthy lockfile-only or multi-component fan-out.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release_please_scope_check.yml",
+          "version": "repo-file-v1:sha256:8bda24fb737b0ffbae4b170d622e83641dabaaddef2a62b8eef80d00f91b01dc"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5346be4e975420d90c70dda63b9976e",
+      "statement": "Release Please serializes release-branch mutation only after repository-wide pending publication state is clear: unreadable state blocks maintenance, a pending publish can defer refresh, and the workflow waits across all pending packages because recomputation covers all components.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release-please.yml",
+          "version": "repo-file-v1:sha256:705972cd06cadc904249cf3b7433320e0ab6b1ba7f00e85409c93f75a3a67970"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a284113d8b44ca1a340f6a1c7d9fc36",
+      "statement": "The package release build validates a non-dangerous release SHA is reachable from main and that its `pyproject.toml` version matches the requested version, then aborts before publication if that package version already exists on PyPI.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml",
+          "version": "repo-file-v1:sha256:b89ab2f8d1c096e483ae05566e7e9641eaf3fa1deda2c341ba80d8824ca8de99"
+        }
+      ]
+    },
+    {
+      "id": "claim_b8beef80b95643b29c00923e70144a18",
+      "statement": "The release workflow builds a distribution at the validated release SHA, carries recorded SHA-256 sums across artifact-download boundaries, and requires checksum matches before trusted publication to TestPyPI and PyPI.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L375-L425",
+          "version": "repo-lines-v1:sha256:4b55cf7cb07f2bc71284776091015e7b795eb98869c2eb408c596cde888dc188:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNzE5ZWQ2ZDU1ZjVjNmVkZDM4NTUyMWMwYWQ1MTY2ZmFkNGJhNDMyOGY4ZTBkMjRmN2Q5YmMyYjFmNDFhNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMmQ0MDdmNGYxNjhlZWMwM2YyYmNkMmM1NThmNTE3N2VjYTY4NjlkMjExYjQyM2M2OTc3MTNjMmI2ZGM1NTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3MjlkZmUwYjk5NzUyNThlMjMwZmI2MDI2NjA2OWQyZWZlY2EwYzU1NmQ2YmZkZmUzOGJiY2I0OGQ2MDg1YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1NjI0ZmJmMzIwMWQ0ZDNiODY0MzJhYzBhZDcwMDk0OThkNzMwYWFmOGZhYzc3ODc3NTEzYTk4MmMzNzNiNzkifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L594-L653",
+          "version": "repo-lines-v1:sha256:f4028aecc28e61e3fae9de1d382ed9a004a20348d869dddb9a886c580213b989:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZGJiM2FkNWFmNDYyZTMzMjA0MTA5OGRlNDNkZWIyOGZjNzk4MmU4NzdkNmI1M2JiM2VkOTZiNjNlNjUxZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5NTljMzRiYzEyOGU4YTBjZTc3N2U0MGJmODIxMDM4ZWFkYTNlOTM3MTQxMzM2ZGFlZTBmOTk1ZDFlZmYxN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyZWMyNjI3YTdiNGIzNzkxNTM5Zjg2Yjk5MTkwMTc1MWM1YmFhYWNjMDZkMjBhNmExZTRmN2ZiOGQ3NGMzMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjNzVlMGU2ODgxODY0ZGYyMDVlOWI0ZTg1NzJlNjkzZTRlZTM5YjE5YjdkYjNkMTdlNDIzMGIwMTljYTcwMzUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L897-L953",
+          "version": "repo-lines-v1:sha256:326e7cef385af9cd106e045a98e0d41864bc28c8dbce227e40fc500121094d73:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjU0YzkxNmE0NDgxMjNlMmQzZDk1ZWJhYTJlNGIxZGIwZmE3YjU0M2UxMmMzZTFiMTFjZjM2MjE2ZjIwMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5NTljMzRiYzEyOGU4YTBjZTc3N2U0MGJmODIxMDM4ZWFkYTNlOTM3MTQxMzM2ZGFlZTBmOTk1ZDFlZmYxN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMzUyMWVhNThiNjE1MDkyMzMyZGY0NTBiZjRkZTdmMmJiMjUzODQyNDc1NzdlM2RjMDlhZjk3M2U1YTcwMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwOWM2YzI1ZWZkNmIxNTc5Y2M3YTMzZDhkNTNhZjAyNTJlYjEzYWI4NGZlZmZiMWQyYWZiMTU0NGY2YzY0YzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_38379b9e31f54006921d6adef868dd7f",
+      "statement": "Release-note generation uses the changelog as it existed at the selected release SHA, derives a reachable predecessor tag and a package-scoped bounded Git log, and treats missing or unusable history as warnings rather than silently presenting it as reliable release history.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/release/build_release_notes.py#L1673-L1821",
+          "version": "repo-lines-v1:sha256:d35a83aa73fba195500129e46ba1e89eec560864b24ed14c975b4cc5cf07346e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiYzY4ZmEyY2ExZWEwN2I5OWQ4ZjNhMjVhYWY1NmIzZTFlMjg0ZDViYjU1NTY2NTFlMzA4ZjNjM2FkMWMwZWE0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhYjgyNDA2NDU0ZGQ1NjVhODBhMjYzNDk5M2EyNDc2MGQxZGQwOGZlNWZhZDYxNjlkZTgyYjRhM2ExNjMzNWZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5MmFlYTI1ODgyOGZhYTE5YjBkZDgxODU3ZWYyM2Q5MzVlZTdhNWJhMWIyYjhjNzkwYzFkYjQ1MTc4OTQzZDI2In0"
+        },
+        {
+          "resource": "repo://.github/scripts/release/build_release_notes.py#L367-L462",
+          "version": "repo-lines-v1:sha256:1588a1bca367ad476cd1b7f8060f995f778e1f6ca72eda377b158a1db4946b5b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZWVhNTQwY2E1ZjI4MDg3ZTg5MjAxZWYyMzgxYTYyMWU5Y2M3ZDE4N2MzZGY3OWRjNjhhNjMxZDU2ZDAyOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNDQ3YTlkMDRlZTAwZWYwNmI3YmNhZGM4MWU1MmExNWMyNjgzNTk4OGE0ZDNjMzViNjBhYzgzMTMyMzMxZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwYmVkNmUyYWZhZjI2MTdjOTJjNzhkNDIwMDg1YzgxOTU4NWJkNTZlNjlhZTdlZjlmMGIzYTk4ODZmZGU3MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkMjdkOGMwNGQzODYzZWJkOWI0OTY3MjMzZTc4YzllZDI1NmNhZDQ2NzA2MWJlODc3ODcyNTcyNDI5ZjU1ZmUifQ"
+        },
+        {
+          "resource": "repo://.github/scripts/tests/release/test_build_release_notes.py#L3546-L3570",
+          "version": "repo-lines-v1:sha256:b971246c8cbde79d1cdbf62083f8360d20598351e6a24bd9d3b2cc4747eea1e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwMmM4OTNiNmFmMWQxOTBiZTY2MzQwNzEwNDdkYWQ4MTNiYWY0YjhiOGJjM2FkYWIwYmQ4MjgxMGNkNDAyOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiYTIyOTdlOWM5OTJjN2ViNWMzYWMxOWYyNWJkMTEwNjQ1YmU2MzAyZWYwNmNkZjJhYmI1ZDllMGNiNWNkYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjN2M3MGJkNmU1ODRlYjI2ZWEyZWVlYWJlNmI5NjQ5NzAyNTE4ZWUzNTE3N2NlNmRhYmY0MTYxYWEwYTRhYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjMmMwY2I0Nzk4MGU0ZjI3OTViOTVjN2U3NmQ2MDQ4MDE1ODQwMDg0MjEzNjdlOTI4MTc3NzMzZTRlMTU1Y2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_54a67c522a024be3a5cbc0715389512f",
+      "statement": "`build_release_notes.py` is a local recovery entrypoint that can write a release body to a file or GitHub output, supports offline operation without GitHub attribution lookups, and fails loudly for an invalid package directory or unresolved release SHA.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/release/build_release_notes.py#L1717-L1745",
+          "version": "repo-lines-v1:sha256:79811aac51f155bed86f9c08547f40707036d67ab3d617e24f82994881d6fe4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMTY5NjU0NTYxMDJjYjFlZmI4NDZjNTZmNmE2MjQ0MTAwZmY0ZTdlODRiODUzNDkxMDA1ZTIxODQxMzM1ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MWUzYmZlZjJjZDZhZjhhZTUyYmYxYzNiYjllM2NiYTViYmYwZDI4ZDg1MTBlM2YzYWFjZGI2MWM4ZGJhNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ZGNjOTYyYjMzZjQ5M2JhYzUyZGM5ZDRlMmJkOWVmOWM1MzUzOGEwODVjNTI1NmU3OTViMGQwNDkzN2NmMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3OTUyMjQ0ZTAwOGZiZGNmZGM0N2U5ZjVlOGRlZGNkYjRhYTM5NjczMjgyZWZjNzgwODM1NDZjMmM0YjRkMzYifQ"
+        },
+        {
+          "resource": "repo://.github/scripts/release/build_release_notes.py#L2007-L2147",
+          "version": "repo-lines-v1:sha256:852a42aee7a06deaeee058e64af8fbdc0e6568e5e29c5090f1892e36738f8794:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MGJjNTEyNjVkYTNjNDk0YmRkMjk0MDhjMGUxNzc2NjViZmVhZDZmZDI3OTM2ZjA1OWQyYzU1N2IxOWEzY2UxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxOGU5OTIzMmNkM2EzMDlmNTBjYmQ2ZjY2MjEyN2VlYWFmY2UxZjczNjI5MmRlZmIxMTNkOTgxYTIwYzdkODUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmMGMwNjI4NmM3NWYxMTIxMDBmMGZkNjY0NThjNWQ5NTgxZWQzZjY0NjZiNjRlOGYzMmFmODNlZTkxMGVhYmQ0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://.github/scripts/tests/release/test_build_release_notes.py#L3817-L3920",
+          "version": "repo-lines-v1:sha256:6729ee7a11e29b68fed39d41e85de18ce6e942a23549e9173c09d947127456fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MzI3Yjc3MjM2Mzc3NDMwNTIyOGExOWQ1ODliN2RmMDZhNWM2MzEzNDM3ZTAyMjBhOTcxODRiYjRjNzkzY2JhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlYWNiYjRkNTZmNDA2NzU5NWI2MGQxZDM0YjE3ZDM3NTFkNWZhMWM0MDljZWVjNjkyMTkzNWU5MTIwYzYxYmQ3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NWU0ZTQyN2FiYTUxOWNlNGYyYzU5YmY1MmUwY2QwZTE0NWZjOWVkZTU0MzJmMjI5ZTRlYjcwMTUwNWQ5NTRmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MTE1NWI3NmEwODY0MGJlOGVkNzYzMGYyZTZkYjViNDk5MWEyYzc2ODUzYWEwZTRiZTFhNjAwMTU1MjU5MGQ2In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_fdd59ffc38fe4e849be6b13a75147e72",
+      "statement": "Release-note generation is intentionally fail-open: `mark-release` proceeds when the notes job fails after publication prerequisites succeed, creates the GitHub release with the available body, and surfaces a recovery command for an empty body.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/tests/release/test_build_release_notes.py#L4141-L4179",
+          "version": "repo-lines-v1:sha256:2bced4051e5e1a42bef599d5028e35b86b35a4c075eec102c34d4064c72745a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYTdmNDc0MDY2NDcxZTYxMGE2M2U5OWQ4NWNjNWUyMmYyOTZkOWQyZmRiMjY1MjgxMTAxNTA2ZTc5MDRjOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMTc3MWJlZjQyN2UwZjFjNzYzNWJkY2MwMjEyMWFjNTZiMzUyZTgwNjFkZDEyZTAyYWI2NWRkNTE0NjNmNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2YTlkN2Q1NGY4NzRkNjQ2NmNmMmRiMThhYjZlYjQ2NzI3ODVlMDU3NDg2YmM0OTVlNmE0ZjRhNzkwOGIzODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5YmVhNGUyODRhNzA3NjcxNjVlNDk2MzIzNDQwM2IyZjRhZmU1MWY1YWQ5MzZlZDkyZGQyMTg3ZTdlZDA3YmYifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L496-L504",
+          "version": "repo-lines-v1:sha256:0521b9be8fc6ee1419bdab9ab01cd59926d6b60687f7bd43271b2364e24d20e0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWVmMzU4ZGZjYTgzODkyNzVmMTNhZWZhZGE0YWE1NjcwZmUzMzQxMjA3YzMzMmJjNmU5ZDVkMmFiOWI5YThkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdhMDE0YTE4YWZmNzUzZWU1M2FhMGEzZTY1Yzk3MDc4OTcyYjJlNmFhYWQ5YmZlMDY1MWRkZGE5YzAyMWUxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjdkZDYwMzA5NjFjNjZlZGE2ZDQ2MTkzMmI4YWY2MTI1NmFlMjgzZWI0M2VmNmI5OTJkNDVhZjg0NzkyYTBlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjU1MGQ4MTgzZmY4YWRiMWNhMWM3ZjNiMmUxMDU0OGU0MWY3MmZhYmUxMmJhMGE2OWFhMGU2NTQ0NmNlYjljOCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L955-L1055",
+          "version": "repo-lines-v1:sha256:f36b4d65ce8e2b441971ff65cfaa6bcf07ea68badce140f62e8dc907ec21d0e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNjA4OTA2NTM2NDY2ZWE1NzUwMDllZjJkMjBkNWQxZTQwNzJhMzVmZTI0ZTIyODYyYTAyNjY4ZDcwY2VmZmNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NzJkMzFmMmE3MTdlOTk2YWE3ZWVjMDNmMDc4NDU1ZjI5OGJkMGE1MTI2Y2E2YmY3NjU0ODA1NWQxODM4MjNjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNTkyOTYzNThkYzlmZGU5OWNhMmEwMWYxZDdiNzg1NDdmMjgxMzVjZWM0Yjk5OWI3M2IwNGM2ZjVlZDU1NzY5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiZmY3MjVkY2YzZTVmMjI5OGFhMWNjZGVkYzk1ZjM4MTFjZDhiOTU4NmQ0ZmYwNDU1MmYxODBkMzQxMTcwNTE4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8796dd752f04101b826f29db4079190",
+      "statement": "The minimum-raising script updates only `>=` and `~=` floors for in-scope LangChain-ecosystem requirements, selects the latest stable non-yanked PyPI release still inside the existing range, preserves requirement qualifiers and ceilings, and leaves exact pins unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/checks/raise_langchain_minimums.py#L1-L30",
+          "version": "repo-lines-v1:sha256:ebed783108f4808a2ee22569fea7fba9d00343685db63a5041de801c8ae8643b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MDJmZGY2YzIyMWIyZWNmYjI5NTUyMTM0ZWY0NjFiYjMxYzZiZGM1ZDg4ZTI3ZWY4MzNiOGI0ZDcxZTA5Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZDRjZDA2MzRkYjM1ODI3ODJiMjE3N2FlMzc4YWEyNzc3NjI2ZmRmNjUxMjA1NTdjNDBmZTRlNGU0NzkwNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhYWY3NjM3Y2I2ZTdlNWRiODVkNjM0Mjc0NjAxNGRmMDQxY2NkNTU4YTkyMGIyOWViNmFjNzE5ZDdiYWY1YzIifQ"
+        },
+        {
+          "resource": "repo://.github/scripts/checks/raise_langchain_minimums.py#L209-L306",
+          "version": "repo-lines-v1:sha256:32af36f3b6ef175c56f181526986ed9eec64cf21cd9f0c3ead18015086a47d5d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NGNhODUzMDVlYmQxYzllOTcxMjlhZjljNmE2Y2ZiOTdmMTJmN2Y0ZGRjYzc4ZTgyZDQ5OTNhZWI0NmNhYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4ZjJjMTgxYmZjNmVmYzAxMzU2ZmRlMzk0ZGJlMDRkZDQ5Y2NkYzVmNmMxOGFjMTUxZGQwYmVmNTg5YjhhZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5NDIxM2Q4MDY3ZjgwNGFiZDhlODFkNGNjODc2OTVkMDliNzExNzc1MDk4NTg5NDMxOWUxMThjY2NmZGY4NDkifQ"
+        },
+        {
+          "resource": "repo://.github/scripts/tests/checks/test_raise_langchain_minimums.py#L51-L143",
+          "version": "repo-lines-v1:sha256:c3976c915b73ed57214ea1c9163a153adab894d20f92eea79c73986924a79e23:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZTg0YzMxNGQ3NmJiOTY3OGFhYjg3MWY0NGNmNDE3ZDk3MzU0ZjBhNmFiOTFmOTYyYWEyNGI5MzM4MThlOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MjQ2YzFhYjQxOGViMzUzZTA4ZWRkMjg5YjY2ZDRmOTgyMTY5MzQ1YTAyODI3N2YxYjEyOGI5M2RjNjE2ZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyMmY4N2RlMzQ3ZjFmYWVmYTBjOTVjNDRmNTYyNzAxYTk1YWYyMTg2MmQ4ZDNmNzhjZjFmOTAzODc4ZWZkNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4OWRkMDkxYWM4ZWRjNTA1MTc1M2RjNmQxYzI0NTgxMTg4Njc4YWZkNjc4ZDRlMzk3YTdmZWM0ODJlYTkyYWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_280da07b6d62471b84211453d2ce4fef",
+      "statement": "For a versioned local uv path source, the minimum-raising script still updates the published floor but caps it at the local checkout's declared version; URL, self, and unreadable local-source requirements are excluded.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/checks/raise_langchain_minimums.py#L315-L389",
+          "version": "repo-lines-v1:sha256:5f4de0db268ac96ab88f36d13bae22134584b8ecf35e9fbef30233fdff614257:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MWRmZmMzOGY3MDY1ZWI5MGZhMjcxYmJkYjgzNmFkYWE1MDgzZGM2MjhiNWVhMmUwNTJmNjlmZTFiZGIyZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwZDA1ZDQ0ZGRiZDkxZDNiYzI5OTQyZmU3NzM0ODJmZmY3NGZjNmE1MDY5ZWFiNTc3MzQzMTI3YmZkNDNmZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxODBkYTVhZDRkMDBlNWRkYzEyYWUyNzg4ODFmNjE2OTY2NzdmNzBmOGU2OWM5NjI1MWMwOGEzMWQyYzU3ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNjQzOGIzZmIzMjkxMTI1ZjYwODc4M2JjMzkyODg5ZjVjMWY5MjZiMmFmZDVjY2RjOTUwNmYyOTliZDE4YjAifQ"
+        },
+        {
+          "resource": "repo://.github/scripts/checks/raise_langchain_minimums.py#L408-L445",
+          "version": "repo-lines-v1:sha256:1bb680b60ec79d6fc8356e19c1eb47933f8c05fba1e964511fa3f5bbdaaac5fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMTQ0YTZjMmRmNmNkZDFmMWI2NjZhYjY3Mjk1YWZmNWRhNDVlNGYxZWJmZTAwNmFhZjM3NDc3Mjc1ZTUwOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwZTg3MTc0MDhjZjA5N2E1MTQ5NDIxZGUzMWQxYjlkZTY2ZjRiYWU1M2ZmZWNhOWM0ZTYzZTc4MDc4OWE5NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMTNmNmQyNjFlZjY1NDg0NDE2NGZhMDAxYmY1OWNhMzNkYjI2MjdiOWY1NzY0NzI4ZGQyNWRlZWI1MjljMWYifQ"
+        },
+        {
+          "resource": "repo://.github/scripts/tests/checks/test_raise_langchain_minimums.py#L227-L285",
+          "version": "repo-lines-v1:sha256:3f40482f570b7d11135b2fe98969efaf015ea1b53373af64470d1078e27a2cbd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MzBiMmVmY2Y5YmEwNGFmMzQ4MGE0ZjhmODk5YTFjM2VlZmZmNjdhNzlhNmY4MzAxYTU0ZTdhZTQ3ZmM5OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZjI3NzFlMzlkMmRhYjQ2MzZmZDRlNGM1OGRkMjA0N2VmZTZkZDJmMzYyZmE5ZmU4NmU1OGFmNTIyMWE4NDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYWEyNDc2ZTAyZGI2ZjZkZmU4MWFjNjU4MzUxY2RlOGRlZGU3YjU4YjY5ZTZmOTQxMzE1ZmIyMjk0NzNmOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNTYzNjU0MzViMjg3YzRjOTkwYmI3MDI4OTU4MzM3ZjVkNTA2YjJmMzQ0ODUxZjFjZWNlNTI1MmE3MTVkMzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e948f0fadbf4670a123b04e76a0f2d4",
+      "statement": "The scheduled minimum-raising workflow runs daily or by package-scoped manual dispatch, regenerates lockfiles from the computed `directory=python` closure, verifies reported manifest edits, and opens or refreshes an App-authored `chore(deps):` PR.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/raise_langchain_minimums.yml#L132-L199",
+          "version": "repo-lines-v1:sha256:c2a8871b7ba97f4be7c78317f55ea2ba993a1e87dbbf6e8a6176057022c57c1c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0Zjc1ZDcwZjNjYmRiMWIyMjAzMGMwMDY2OGI5NTcxNDkxOGE0ZmYyMzZlZjc3ODk4NTc5ZTNjODRmOWQxOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4MTMzM2RmNjZkNTk1YzYyMjM3NDEyZTdkMTYwN2I1Y2ZiMDExNDdmMGYzYTlkYjdiN2FjNGU3MjljNDNkMjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMDc1ZWE5ZWNmNzM0NDM4MDczM2ZmYWE2Nzc4MDVkN2EwNzhmNzNmMDNkYzZmOTdmYzFjZmYwYWEwYmNjOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZGYwN2MwMGU1MjRjYzkwMzcwZjQyNDNiNjExY2FkZjY2Y2ExMWRkZWM5OTc0NWQ2YmY1ZGUwYjY1NDhkZDkifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/raise_langchain_minimums.yml#L210-L419",
+          "version": "repo-lines-v1:sha256:c8a5029743a2a0d27d30cab9cabea6d096a91b0b40e8935c9f2af3707c670831:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YjE1MjIxM2JlZDQxNmI2YTQwZDIyZGZmNDgwMzM2N2M3MzFkYWM2YjE5YzE5YzBhMmYwYjBjZDY1YjI3OTQxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNTMyYzhhNzc3YmIwOGY1NmQyNDdjMGFkMzhjZWIyMWE0NzI4NzgwOTM5YzdiMGU3OTgwZDMzMjZhMmQ5YzgzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiODRiNWIzZThiMjEyNTZiZDFlMDkyODRkODYyNWNjMjI3NjZjM2IyMjk5OTg5NTJjYzljMjhmMGVkZjc4NjM0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzOTBiZjhlOWJkNWYxYTc5NzY0Zjg3ZDdhMzU5YTY1ZGNmYTFmOTg5MzI5MWUzOTUyZjY0NDM4N2IzNTMwYWY1In0"
+        },
+        {
+          "resource": "repo://.github/workflows/raise_langchain_minimums.yml#L56-L98",
+          "version": "repo-lines-v1:sha256:f7368d53eb243efa452b73a5b93a98eec90157633867ac558838f6874592c1be:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YTAxZjI4YjZiMDRkNDVjYWQwZmU2Yjg2MmQxYTgwMmQ3YzFiYzVlNzdlYjg4NTgwMGI4ZDkxY2Y3ZjQ0ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNDU3NTM1NDhhNjI4NGVjNzZiOWVkNGUzNzQ2YmYwZTYwM2Q5ZGZkOTk3YjQwMTViMGE5OWQ2Njc5MjljYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmOWJhZjgzNDE2NGZlNDdjZGNlOTFhZDViMDI5OWQ5ZDE0ZDQzOWY4YjJmZWY3ZThmOGUyNGE1MzRiNzM1NjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_698cef3250524421a4222a4ab1479f2f",
+      "statement": "The minimum-raising operation fails rather than claiming a complete no-op when PyPI lookup or rewriting fails, the selected scope is empty, or a requested narrowed dependency is absent, workspace-only, or unraiseable; only already-current requested floors are a successful no-op.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/checks/raise_langchain_minimums.py#L703-L813",
+          "version": "repo-lines-v1:sha256:1a9649a0af24956bbdc6609f057eb00fd45b1900f78c0909e27a5291868d4cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4M2QzOTdlNGFiODY2ZTdkNjEzZWYzN2VhYzFmMWNlM2VjNmE0OTJmODgzOGU1ZmYwYTAyNzg5NjE3NzgwODI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1YTE2ODA5YzA3NWRiMzA5ZTA5YmJjOWFiN2VmZWU2OWVmYjVmNDE5YmQ0ZDg5MzBkMDM4MDY2MDJkZDAyZmQ0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwZDFhNmQwMThlODNkOTc2ZGY1OWNlNDlkMWM1N2ZiYzQ1MDhjYTM2YzIxZGU4MWRjMmQxZjQ5YTI3OTk5YTQxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2ZTBiMDg2NDRhNTRmNDM2ODk5MWY3NTkyZjUyNDk5YTljZWJmNmZkMmY5ODcxODA4ZWNmMWMzYThhZjYyYzE0In0"
+        },
+        {
+          "resource": "repo://.github/scripts/tests/checks/test_raise_langchain_minimums.py#L582-L675",
+          "version": "repo-lines-v1:sha256:a04b79ffcd93291319f95c55d893e796ff70d55d58dc57a5f73c2f8304c73007:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjOThmZDhkMDcxZjA3MDFhMzMxMTFmYWM1ZjM3MzM0Yzc1ZWNjNWNiNmEzNmNhNjRmZGFmMTFkY2E4NGI1ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyMmI2YmM5MjA2MTVkODNjNDk3YmZjZTZmMjUzMzM1ZWEyZTY2Y2U1Y2FjOWNjZmVhOGFlYzdkNWJiODRmNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhZjY5NzQ5ZDVhOTllOTYxYWFmMWE1MDM2Y2RlN2RkZmQwZDI5ZWI0ZThlMmU0NzVkNDg0YWE0OGNiMTdjZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNGEzYWNkM2QwYzRjNjA2OTY4NTM5OTZmZWFhMTgyYjkyOGE2M2QyMGQzNDA3YTFmMjAzMzRjYzAwZWE2MmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_41b899995e174e0ea92aebac82ef217e",
+      "statement": "After an SDK release is published, the Code SDK-pin workflow creates or refreshes its marked automation PR only when Code's exact pin is behind the workspace SDK, preserves an ahead pin, and regenerates Code's Python 3.14 lockfile with the pin edit.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/bump_code_sdk_pin.yml#L1-L43",
+          "version": "repo-lines-v1:sha256:3c2dbb8a12ca470e06327def466d1234c3c28101c7836d6c4f8972e6497d1996:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYTIwOTk0MTBmYWU1ODU2YTNjOTY2MWE2ZmE1NDk2YWZiNWY4ZDE5MmNlNmJjOTkwZDQ2YzM1Y2VhMWM4YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZGFmNDkyZGM0OWY3NjZjMDU2ODZhN2RkZDdmMWQ0OTIzNGM0Nzg0YzljYTcwNDYxNjgzNWI4YjdhYWYwZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhODY1YzdmNTQ1YmNmMWYwZjE1MDc2MjY3YzgzZmM0ODJiOWNkYTVhYWY0MzE4ZjdlYzhiYWVkMDM0NDlkNTcifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/bump_code_sdk_pin.yml#L100-L154",
+          "version": "repo-lines-v1:sha256:247643bdb30ab5491c1a1708f636c0dc146674390603696a761db60b0429e1d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMTVmZTMzNGVlOTFkNDU0OTA0Y2M0YmNiNDVlMzVlNmFlOGRiNDhiMjVhN2Q1YzliMWI0YTQyMGJhYWU0NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiOWVmODBiZmQ4MzlkM2ZjMzRlNjQ3YWRmMTlkMjNlZDJjOTAzNDIxYTkyNjFhMDMxZTkxYWIzNjFlM2Q5MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMDc1ZWE5ZWNmNzM0NDM4MDczM2ZmYWE2Nzc4MDVkN2EwNzhmNzNmMDNkYzZmOTdmYzFjZmYwYWEwYmNjOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlZTI4OWJkNGIwYjQwNTc1OWFlY2IzNzNmMTdlYWQxNjhiZGNlMDFmMDdmZjUxNzY1MWZmMjMyYjNjNzM3NjMifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/bump_code_sdk_pin.yml#L304-L416",
+          "version": "repo-lines-v1:sha256:a46f7897d43991a68f699c101a10c7169c80960be85276b371ad0bdd68e1e8dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZTBlZTJmY2E1YmVkZjVjYjliOWU5ZTRlZjUwZjc4MTk1MjQ2NDE0YzIzYWI1NmMyZTIzMDk2NTE3MWZkMmFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiZjU1OTc5Y2U3MzAyMDMzZTZiMmZkN2Q4OGY1MzdhM2I4ZTA5MWVhMzA1YzgxMWZmYTEyNzRiZjU3NjRlYTVlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3ZjZmYmYzYzdjYmRmMTQ0MDhlYmNhNjEwNGFmMWJmNGE0NDVlZGQ4ZTI4ZTMzYTUzYjQ4M2FkNjdlNjc0YmMyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyYzE0YTdkZTM5NjBiOGVjOGZkNWE3MTUwOTMzYmQzOWM0ZmQxOWUxNDU5Zjc2OWJiZGY2ODNhY2I0NzRlNDFjIn0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.2",
+    "at": "2026-11-05T08:04:42.777Z"
+  }
+}
