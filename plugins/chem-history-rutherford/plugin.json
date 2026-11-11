@@ -1,0 +1,14 @@
+{
+  "name": "chem-history-rutherford",
+  "version": "0.1.0",
+  "displayName": "Chemistry History: Rutherford Model",
+  "skills": "./skills",
+  "extensions": {
+    "com.langchain.deepagents.code": {
+      "pythonExtensions": "./rutherford_plugin/__init__.py"
+    },
+    "com.njueduagent.harness": {
+      "pythonEntrypoint": "./sdk_plugin.py"
+    }
+  }
+}
