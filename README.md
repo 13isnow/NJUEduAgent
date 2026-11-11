@@ -1,88 +1,66 @@
 # NJUEduAgent
 
-NJUEduAgent is an AI-assisted teaching system for university-level history and
-philosophy of chemistry courses. The first pilot targets the Nanjing University
-general education course *History and Philosophy of Chemistry*.
+NJUEduAgent 是一个面向大学化学史与化学哲学课程的 AI 教学系统。首个试点场景为南京大学通识课《化学史和化学哲学》。
 
-The project is in an early design and prototyping stage. It is not ready for
-production teaching or real student data.
+项目目前处于设计与原型验证阶段，尚不适合用于正式教学或处理真实学生数据。
 
-## Goals
+## 项目目标
 
-The system aims to help students reconstruct how scientific ideas emerged,
-rather than only receiving final conclusions. An agent guides each student
-through historical evidence, questions, exploration tasks, and reflection.
+我们希望智能体不仅给出知识结论，还能引导学生回到科学发现的历史情境，依据当时的材料和证据进行推理、探索与反思。
 
-The main product principles are:
+项目遵循以下原则：
 
-- **Teacher responsibility:** teachers review and publish course content and
-  remain responsible for what the student-facing agent can do and say.
-- **Traceable evidence:** historical claims and learning observations should be
-  linked to sources or original conversation evidence.
-- **Individual learning paths:** students can progress at different speeds and
-  receive scaffolded guidance.
-- **Formative assessment:** observations support reflection and teaching
-  improvement; they are not used as grades.
-- **Extension over forking:** educational capabilities should be implemented
-  around a mature agent harness through adapters, middleware, skills, and tools.
+- **教师是第一责任人**：学生端智能体使用的课程内容和能力均由教师审核发布。
+- **史实可信、引用可溯**：重要陈述应关联可靠来源，学习评价应关联学生原话。
+- **个性化学习节奏**：根据学生状态提供分级脚手架，但不绕过课程目标。
+- **形成性评价**：评价用于学生反思和教师调整教学，不作为分数。
+- **扩展而非 fork**：优先通过适配器、中间件、Skill 和 Tool 扩展成熟 Agent Harness。
 
-## Planned System
+## 系统设想
 
-The product is organized around two agent harnesses:
+系统包含两个相互配合的 Harness：
 
-- **Course-authoring harness:** helps teachers prepare, review, version, and
-  publish course packages.
-- **Learning harness:** loads a published course package and guides a student
-  through a learning unit.
+- **备课 Harness**：帮助教师准备、审核、版本化并发布课程包。
+- **学习 Harness**：加载已发布课程包，引导学生完成一个学习单元。
 
-Both harnesses share a model gateway, retrieval, memory, tool runtime, and
-audit logs. A reviewed, versioned course package is the content contract
-between them.
+两端共用模型网关、RAG、Memory、工具运行时和审计日志。经过审核和版本锁定的课程包，是备课端交付给学习端的内容契约。
 
-The broader system is expected to include:
+整体系统计划包括：
 
-- a student web experience with conversation, citations, and a visualization
-  canvas;
-- a teacher workspace for course preparation, live monitoring, reports, and
-  private guidance to a student's agent;
-- FastAPI-based application services and real-time event delivery;
-- Postgres/pgvector-backed sessions, course data, retrieval, and memory;
-- an OpenAI-compatible model gateway that can route different agent roles to
-  configurable models;
-- evidence-aware RAG, historical fact checking, and sandboxed visualizations.
+- 学生 Web：对话、引用展开、可视化画布和反思报告；
+- 教师 Web：课程准备、实时看板、报告和教师悄悄话；
+- 基于 FastAPI 的服务层和实时事件通道；
+- 使用 Postgres/pgvector 保存课程、会话、检索数据和学习画像；
+- OpenAI 兼容的模型网关，按角色路由不同模型；
+- 带证据的 RAG、史实核查和浏览器可视化沙箱。
 
-## Current Milestone
+## 当前里程碑
 
-The first milestone is a narrow end-to-end prototype:
+第一阶段只实现一个可验证的最小闭环：
 
-1. validate Deep Agents with an OpenAI-compatible model;
-2. load one manually reviewed course unit;
-3. guide one student through one learning anchor with cited material;
-4. inject one private teacher instruction into the next model call;
-5. persist and restore the teaching state and conversation events.
+1. 验证 Deep Agents 对 OpenAI 兼容模型的支持；
+2. 加载一个经过人工审核的课程单元；
+3. 引导一名学生依据材料完成一个教学锚点；
+4. 将一条教师悄悄话注入下一次模型调用；
+5. 持久化并恢复教学状态和会话事件。
 
-This milestone intentionally excludes the complete teacher UI, automated
-course authoring, broad visualization generation, and the full assessment
-pipeline.
+完整教师端、自动备课、自由可视化生成和完整评价体系暂不作为该里程碑的前置条件。
 
-## Repository Layout
+## 仓库结构
 
 ```text
 NJUEduAgent/
-|-- .github/          # Project-level CI and pull request conventions
-|-- deepagents/       # Snapshot of the upstream Deep Agents codebase
-|-- README.md         # Project overview
-`-- CONTRIBUTING.md   # Development and review workflow
+|-- .github/          # 项目级 CI、PR 模板和协作规则
+|-- deepagents/       # Deep Agents 上游源码快照
+|-- README.md         # 项目介绍
+`-- CONTRIBUTING.md   # 开发与代码审查流程
 ```
 
-New NJUEduAgent code will be added at the repository root in dedicated
-directories such as `src/`, `tests/`, and `docs/`. The `deepagents/` directory
-is a reference foundation; project-specific behavior should normally be built
-outside it.
+后续 NJUEduAgent 自有代码将在仓库根目录下按 `src/`、`tests/`、`docs/` 等目录组织。`deepagents/` 是基础代码和参考实现，项目功能通常应在其外部通过扩展实现。
 
-## Getting Started
+## 开始开发
 
-Clone the repository and create a feature branch:
+克隆仓库并创建功能分支：
 
 ```bash
 git clone git@github.com:13isnow/NJUEduAgent.git
@@ -90,43 +68,30 @@ cd NJUEduAgent
 git switch -c feat/short-description
 ```
 
-The project-level runtime and dependency commands will be added with the first
-prototype package. The bundled Deep Agents SDK requires Python 3.11 or newer;
-its own development instructions remain under `deepagents/`.
+项目级依赖和启动命令将在第一个原型包落地时补充。Deep Agents SDK 要求 Python 3.11 或更高版本，其自身开发说明位于 `deepagents/`。
 
-Before opening a pull request, run the current lightweight checks:
+提交 PR 前运行当前基础检查：
 
 ```bash
 git diff --check
 python -m compileall -q deepagents/libs/deepagents/deepagents
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete contribution workflow.
+完整提交流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## Roadmap
+## 路线图
 
-- **P0:** harness and model compatibility validation, first reviewed course
-  unit, teacher-instruction prototype, and concurrency experiments.
-- **P1:** tutor agent, course skills, retrieval and citations, fact checking,
-  student conversation UI, and model gateway.
-- **P2:** visualization skills, browser sandbox, reusable chemistry components,
-  and interaction feedback.
-- **P3:** evidence-based assessment, learner memory, reflection reports,
-  teacher dashboard, and intervention workflows.
-- **P4:** course-authoring agent, review and publication workflow, and reusable
-  teaching assets.
-- **P5:** internal testing, privacy and governance work, and a controlled course
-  pilot.
+- **P0 选型与原型**：验证 Harness、模型兼容性、首个课程单元、教师指令和并发能力。
+- **P1 学习端核心**：导师 Agent、课程 Skill、RAG 与引用、史实核查、学生对话界面和模型网关。
+- **P2 展示模块**：可视化 Skill、浏览器沙箱、化学组件库和操作事件回传。
+- **P3 评价与教师端**：证据化评价、学习画像、反思报告、教师看板和干预流程。
+- **P4 备课端**：课程设计 Agent、课程审核发布和教学资产复用。
+- **P5 内测与试点**：内部测试、隐私与治理补全，以及受控课程试点。
 
-## Safety and Data
+## 数据与安全
 
-Do not commit API keys, credentials, private course materials, or identifiable
-student data. Real teaching pilots require separate review of authentication,
-authorization, consent, retention, auditability, and model-provider data
-handling.
+禁止提交 API Key、账号凭据、私有课程资料和可识别的学生数据。进入真实教学试点前，必须单独评审身份认证、访问控制、知情同意、数据留存、审计和模型供应商的数据处理方式。
 
-## License
+## 许可证
 
-The code under `deepagents/` retains its upstream MIT license; see
-[`deepagents/LICENSE`](deepagents/LICENSE). Licensing for new NJUEduAgent code
-has not yet been finalized.
+`deepagents/` 下的代码保留上游 MIT 许可证，详见 [`deepagents/LICENSE`](deepagents/LICENSE)。NJUEduAgent 新增代码的许可证尚未确定。

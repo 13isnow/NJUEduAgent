@@ -1,24 +1,24 @@
-## Purpose
+## 目标
 
-<!-- What user, teaching, or engineering problem does this PR solve? -->
+<!-- 这个 PR 解决什么教学、用户或工程问题？ -->
 
-## Changes
+## 改动
 
-<!-- Summarize the implementation. Keep the PR focused on one concern. -->
+<!-- 简述实现方式。一个 PR 应聚焦一个主要问题。 -->
 
-## Verification
+## 验证
 
-<!-- List commands, tests, fixtures, or manual scenarios and their results. -->
+<!-- 列出执行的命令、测试、样例或人工场景及其结果。 -->
 
-- [ ] Relevant automated checks pass
-- [ ] I tested the main affected workflow
+- [ ] 相关自动检查已通过
+- [ ] 已验证主要受影响流程
 
-## Review Notes
+## 审查提示
 
-<!-- Call out contract, data, security, privacy, model-cost, or migration effects. -->
+<!-- 说明契约、数据、安全、隐私、模型成本或迁移影响。 -->
 
-- [ ] No secrets or identifiable student data are included
-- [ ] Documentation is updated when behavior or setup changed
-- [ ] Deep Agents changes are necessary and cannot live in an adapter/extension
+- [ ] 未包含密钥或可识别的学生数据
+- [ ] 行为或配置变化已更新文档
+- [ ] 对 Deep Agents 的修改确有必要，不能放在适配器或扩展中
 
 Closes #
