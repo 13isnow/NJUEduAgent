@@ -1,0 +1,10 @@
+{
+  "name": "chem-history-local",
+  "plugins": [
+    {
+      "name": "chem-history-rutherford",
+      "description": "Interactive Rutherford nuclear atom model for chemistry history lessons.",
+      "source": "./plugins/chem-history-rutherford"
+    }
+  ]
+}

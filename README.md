@@ -50,13 +50,21 @@ NJUEduAgent 是一个面向大学化学史与化学哲学课程的 AI 教学系�
 
 ```text
 NJUEduAgent/
-|-- .github/          # 项目级 CI、PR 模板和协作规则
-|-- deepagents/       # Deep Agents 上游源码快照
-|-- README.md         # 项目介绍
-`-- CONTRIBUTING.md   # 开发与代码审查流程
+|-- .agents/plugins/                 # 本地插件 marketplace
+|-- .github/                         # CI、PR 模板和协作规则
+|-- deepagents/                      # Deep Agents 上游源码快照
+|-- plugins/
+|   `-- chem-history-rutherford/     # 卢瑟福核式原子模型插件
+|-- src/njueagent/                   # 配置、模型网关和插件发现公共代码
+|-- harness.py                       # 中央多插件 Harness
+|-- start.cmd                        # Windows CMD 推荐入口
+|-- start.ps1                        # PowerShell 入口
+|-- requirements.txt                 # 原型运行依赖
+`-- README.md
 ```
 
-后续 NJUEduAgent 自有代码将在仓库根目录下按 `src/`、`tests/`、`docs/` 等目录组织。`deepagents/` 是基础代码和参考实现，项目功能通常应在其外部通过扩展实现。
+`deepagents/` 是基础代码和参考实现；NJUEduAgent 自有代码位于 `src/`、`plugins/`
+和根目录入口中，通过 Tool、Skill 和适配器扩展 Deep Agents，不修改上游核心。
 
 ## 开始开发
 
@@ -68,7 +76,13 @@ cd NJUEduAgent
 git switch -c feat/short-description
 ```
 
-项目级依赖和启动命令将在第一个原型包落地时补充。Deep Agents SDK 要求 Python 3.11 或更高版本，其自身开发说明位于 `deepagents/`。
+Deep Agents SDK 支持 Python 3.11 至 3.14；当前 Windows 原型使用 Python 3.14
+完成验证。创建本地环境并安装依赖：
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
 ### 配置 GPT API
 
@@ -78,12 +92,27 @@ git switch -c feat/short-description
 cp .env.example .env
 ```
 
-Windows PowerShell 可使用 `Copy-Item .env.example .env`。默认连接 OpenAI 官方 API；使用兼容网关时，可在 `.env` 中修改 `OPENAI_BASE_URL`。`.env` 已被 Git 忽略，禁止提交真实密钥。
+Windows PowerShell 使用：
+
+```powershell
+Copy-Item .env.example .env
+```
+
+配置项：
+
+| 变量 | 说明 |
+|---|---|
+| `OPENAI_API_KEY` | OpenAI 或兼容网关密钥 |
+| `OPENAI_BASE_URL` | OpenAI 兼容 API 根地址，通常以 `/v1` 结尾 |
+| `base_model` | Harness 基础模型，当前验证值为 `gpt-5.6-sol` |
+
+`.env` 已被 Git 忽略，禁止提交真实密钥。
 
 运行只读连通性测试：
 
-```bash
-python -m unittest tests.test_openai_api -v
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+.\.venv\Scripts\python.exe -m unittest tests.test_openai_api -v
 ```
 
 该测试调用 `/v1/models` 验证认证和 GPT 模型可见性，不发起生成请求。未配置 `OPENAI_API_KEY` 时测试会跳过，公共 CI 不需要保存个人密钥。
@@ -92,10 +121,91 @@ python -m unittest tests.test_openai_api -v
 
 ```bash
 git diff --check
-python -m compileall -q deepagents/libs/deepagents/deepagents
+python -m compileall -q harness.py src plugins/chem-history-rutherford
 ```
 
 完整提交流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 运行入口
+
+中央入口读取仓库根目录的 `.env`，并从 `.agents/plugins/marketplace.json`
+自动发现 SDK 插件。
+
+### Windows CMD（推荐）
+
+```bat
+cd /d C:\path\to\NJUEduAgent
+start.cmd
+```
+
+`start.cmd` 不受 PowerShell 执行策略影响，也可以在资源管理器中双击运行。
+
+### PowerShell
+
+```powershell
+cd C:\path\to\NJUEduAgent
+.\start.ps1
+```
+
+若执行策略阻止 `.ps1`：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+### 自然语言调用插件
+
+启动后输入：
+
+```text
+展示一个可以旋转和选择电子的卢瑟福核式模型
+```
+
+模型会自动调用 `show_rutherford_model`，终端输出本地查看器地址：
+
+```text
+[模型地址] http://127.0.0.1:<动态端口>/?electron_count=8
+```
+
+保持 Harness 终端运行并在浏览器打开该地址。查看器支持旋转、缩放、平移和选择
+原子核或电子。
+
+### 单次请求与模型覆盖
+
+CMD 单次请求：
+
+```bat
+start.cmd "展示卢瑟福核式模型"
+```
+
+PowerShell 单次请求并临时覆盖模型：
+
+```powershell
+.\start.ps1 -Prompt "展示卢瑟福核式模型" -Model "gpt-5.6-sol"
+```
+
+模型配置优先级为：命令行 `-Model`、`.env` 的 `base_model`、网关 `/models`
+自动发现。
+
+交互命令：`/new` 新建会话，`/quit` 退出 Harness。
+
+## 添加插件
+
+新增插件时不修改 `harness.py`。在 marketplace 中登记插件目录，并在插件的
+`plugin.json` 中声明 SDK 入口：
+
+```json
+{
+  "extensions": {
+    "com.njueduagent.harness": {
+      "pythonEntrypoint": "./sdk_plugin.py"
+    }
+  }
+}
+```
+
+入口文件实现 `load_plugin(plugin_root)`，返回
+`njueagent.plugins.PluginContribution`，其中包含工具、系统提示片段和关闭回调。
 
 ## 路线图
 
