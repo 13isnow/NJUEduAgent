@@ -70,6 +70,24 @@ git switch -c feat/short-description
 
 项目级依赖和启动命令将在第一个原型包落地时补充。Deep Agents SDK 要求 Python 3.11 或更高版本，其自身开发说明位于 `deepagents/`。
 
+### 配置 GPT API
+
+在仓库根目录复制示例配置并填写个人开发密钥：
+
+```bash
+cp .env.example .env
+```
+
+Windows PowerShell 可使用 `Copy-Item .env.example .env`。默认连接 OpenAI 官方 API；使用兼容网关时，可在 `.env` 中修改 `OPENAI_BASE_URL`。`.env` 已被 Git 忽略，禁止提交真实密钥。
+
+运行只读连通性测试：
+
+```bash
+python -m unittest tests.test_openai_api -v
+```
+
+该测试调用 `/v1/models` 验证认证和 GPT 模型可见性，不发起生成请求。未配置 `OPENAI_API_KEY` 时测试会跳过，公共 CI 不需要保存个人密钥。
+
 提交 PR 前运行当前基础检查：
 
 ```bash
