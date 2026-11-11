@@ -1,0 +1,37 @@
+name: Pull request policy
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Validate pull request title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+
+    steps:
+      - name: Check Conventional Commit-style title
+        shell: python
+        run: |
+          import os
+          import re
+          import sys
+
+          title = os.environ["PR_TITLE"]
+          pattern = re.compile(
+              r"^(feat|fix|docs|refactor|test|chore|ci|build|perf)"
+              r"(?:\([a-z0-9._/-]+\))?: .+"
+          )
+          if not pattern.fullmatch(title):
+              print(
+                  "PR title must follow Conventional Commit style, for example "
+                  "'feat(course): validate course packages'."
+              )
+              sys.exit(1)
