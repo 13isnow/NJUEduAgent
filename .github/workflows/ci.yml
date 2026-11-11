@@ -16,7 +16,7 @@ concurrency:
 jobs:
   smoke:
     name: Repository smoke checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -38,7 +38,7 @@ jobs:
 
       - name: Check whitespace errors
         shell: bash
-        run: git diff --check HEAD^
+        run: git show --check --format= HEAD
 
       - name: Compile Python sources
         shell: bash
