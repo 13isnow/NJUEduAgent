@@ -1,0 +1,10 @@
+{
+  "name": "course-rag",
+  "version": "0.1.0",
+  "displayName": "Published course materials",
+  "extensions": {
+    "com.njueduagent.harness": {
+      "pythonEntrypoint": "./sdk_plugin.py"
+    }
+  }
+}
