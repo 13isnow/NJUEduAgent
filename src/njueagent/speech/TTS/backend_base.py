@@ -11,6 +11,3 @@ class TTSBackend(Protocol):
 
     def synthesize(self, text: str, stream: bool, output_file: str):
         ...
-
-
-

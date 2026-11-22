@@ -24,7 +24,7 @@ class TTS:
         stream: bool = False,
         output_file: str = "output.mp3",
     ) -> str:
-        
+
         output_path = Path(output_file).resolve()
 
         communicate = edge_tts.Communicate(text=text, voice=self.voice)

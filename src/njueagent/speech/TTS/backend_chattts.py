@@ -214,11 +214,11 @@ class ChatStreamer:
         """
         这部分涉及外部设备调用, 目前还需处理一些问题
         """
-        import pyaudio 
+        import pyaudio
 
         p = pyaudio.PyAudio()
         print(p.get_device_count())
-        FORMAT = pyaudio.paInt16 
+        FORMAT = pyaudio.paInt16
         CHANNELS = 1
         RATE = 24000
         CHUNK = 1024
@@ -246,4 +246,3 @@ class ChatStreamer:
 
         stream_out.stop_stream()
         stream_out.close()
-

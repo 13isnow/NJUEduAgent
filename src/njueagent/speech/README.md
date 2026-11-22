@@ -12,4 +12,3 @@ hf download 2Noise/ChatTTS ^
 ```
 python example.py --text "NJUEduAgent 是一个面向大学化学史与化学哲学课程的 AI 教学系统。首个试点场景为南京大学通识课《化学史和化学哲学》。" --backend "backend_chattts"
 ```
-
