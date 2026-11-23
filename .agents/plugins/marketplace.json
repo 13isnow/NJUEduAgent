@@ -5,6 +5,11 @@
       "name": "chem-history-rutherford",
       "description": "Interactive Rutherford nuclear atom model for chemistry history lessons.",
       "source": "./plugins/chem-history-rutherford"
+    },
+    {
+      "name": "course-rag",
+      "description": "Read-only retrieval from a teacher-published course release.",
+      "source": "./plugins/course-rag"
     }
   ]
 }
