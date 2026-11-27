@@ -1,12 +1,23 @@
-# 火山引擎豆包 TTS 3.0
+# 语音交互：火山引擎 Doubao-流式语音识别模型与Doubao-Seed-TTS-3.0模型
 
-当前对话使用豆包 TTS 3.0 的 HTTP 流式接口，默认音色为「云舟 3.0」。
+
+## Doubao-流式语音识别模型
+语音输入使用Doubao-流式语音识别模型；使用 WebSocket 双向流式优化接口，
+说话时持续显示识别结果，按 Enter 结束后将最终文字交给模型。
+输入录音和回答语音都只在内存中处理，不自动保存文件。
+
+首先配置api key，接着在终端运行 `./start-tts.command --chat --stt`，
+再输入 `/speak` 开始语音提问，看到“请说话”后开始录音，按 Enter 结束并发送，
+`Ctrl+C` 取消本次录音。
+安装和设备配置、单独测试、权限错误处理见 [ASR 使用说明](STT/README.md)。
+
+
+## Doubao-Seed-TTS-3.0模型
+语音生成使用Doubao-Seed-TTS-3.0模型的 HTTP 流式接口，默认音色为「云舟 3.0」。
 模型文字逐步生成，已完成的分段同时交给 TTS 合成和播放，减少等待整段回答的时间。
-回答语音仅在内存中处理，不自动保存 MP3、JSON 或临时音频，也不做 MP3 编码。
-只有显式导出测试会生成文件。
+
 
 ## 安装与配置
-
 以下命令在项目根目录执行。建议使用 Python 3.11 和独立虚拟环境：
 
 ```bash
@@ -146,4 +157,5 @@ git diff --check
 .venv-tts/bin/python -m compileall -q src tests deepagents/libs/deepagents/deepagents
 ```
 
-本次交付围绕云端 API 路径；语音输入和原有本地合成后端需要另行准备各自的依赖。
+语音输入和输出均使用云端 API，无需安装 FunASR 或下载本地模型。
+原有本地语音合成后端需要另行准备其依赖。

@@ -1,5 +1,6 @@
-# Cloud synthesis: no ChatTTS weights, torch or transformers required.
+# Cloud speech (TTS + streaming ASR): no local model weights required.
 httpx>=0.28.1,<1.0
 numpy>=1.26.4,<3.0
 lameenc>=1.9.0,<2.0
 sounddevice>=0.5.6,<1.0
+websockets>=15.0,<18.0

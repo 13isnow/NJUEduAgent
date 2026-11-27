@@ -23,12 +23,11 @@ from njueagent.dalton import (
 )
 
 from njueagent.speech import TTSService, STTService
-import wave
-import sounddevice as sd
+from njueagent.speech.STT.cli import recognize
+from njueagent.speech.STT.protocol import ASRError
 
 
 ROOT = Path(__file__).resolve().parent
-RECORD_FILE = ROOT / "recording.wav"
 
 
 def build_agent():
@@ -193,29 +192,13 @@ def run_streaming_turn(agent, config: dict, prompt: str, tts_service: TTSService
             events.close()
 
 
-def record(file_path: str = RECORD_FILE) -> None:
-    chunks = []
-    rate = int(sd.query_devices(kind="input")["default_samplerate"])
-    def collect(indata, *_):
-        chunks.append(bytes(indata))
-    input("按 Enter 开始录音")
-    with sd.RawInputStream(samplerate=rate, channels=1, dtype="int16", callback=collect):
-        input("正在录音，按 Enter 结束")
-
-    with wave.open(str(file_path), "wb") as wav:
-        wav.setnchannels(1)
-        wav.setsampwidth(2)
-        wav.setframerate(rate)
-        wav.writeframes(b"".join(chunks))
-
-    print(f"已保存到 {file_path}")
-
 def main() -> None:
     """Run one request or an interactive Dalton conversation."""
     configure_console()
     parser = argparse.ArgumentParser(description=__doc__)
-    #这里暂时让prompt参数在需要stt时充当文件路径(设计上单次运行应该只存在于测试中?)
-    parser.add_argument("--prompt", help="Run one request")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--prompt", help="Run one request (with --stt, legacy WAV file path)")
+    inputs.add_argument("--audio-file", help="Recognize a 16 kHz mono PCM16 WAV; requires --stt")
     parser.add_argument("--stt", action="store_true", default=False, help="Enable speech-to-text for user input")
     parser.add_argument("--tts", action="store_true", default=False, help="Enable text-to-speech for AI responses")
     parser.add_argument("--tts-stream", action=argparse.BooleanOptionalAction, default=None,
@@ -223,25 +206,31 @@ def main() -> None:
     args, _ = parser.parse_known_args()
     if args.tts_stream and not args.tts:
         parser.error('--tts-stream requires --tts')
+    if args.audio_file and not args.stt:
+        parser.error('--audio-file requires --stt')
     agent, _ = build_agent()
     print('已进入道尔顿对话。')
     config = {"configurable": {"thread_id": uuid4().hex}, "recursion_limit": 30}
 
-    args, _ = parser.parse_known_args()
+    tts_service = TTSService(parser) if args.tts else None
+    try:
+        stt_service = STTService(parser) if args.stt else None
+    except ASRError as error:
+        print(f'[语音配置错误] {error}')
+        return
+    args = parser.parse_args()
     if args.tts_stream is None:
         args.tts_stream = args.tts
-    tts_service = TTSService(parser) if args.tts else None
-    stt_service = STTService() if args.stt else None
 
 
-    if args.prompt:
-        #假定单次对话的prompt是文件路径
-        if stt_service is not None:
-            args.prompt = stt_service.transcribe(args.prompt)
-        if run_turn(agent, config, args.prompt, tts_service, args.tts_stream):
+    if args.prompt or args.audio_file:
+        text = recognize(stt_service, args.audio_file or args.prompt) if stt_service else args.prompt
+        if text and run_turn(agent, config, text, tts_service, args.tts_stream):
             input("\n本轮对话结束，按 Enter 退出。")
         return
     print("输入自然语言请求；/new 新建会话；/quit 退出。")
+    if stt_service is not None:
+        print('输入 /speak 开始语音提问，按 Enter 结束录音并发送。')
     while True:
         try:
             prompt = input("\n你 > ").strip()
@@ -258,14 +247,11 @@ def main() -> None:
             print("已开始新会话。")
         elif prompt == "/speak":
             if stt_service is None:
-                print("Launch with --stt to enable speech-to-text for chat.")
+                print("请添加 --stt 启动参数以开启语音输入。")
                 continue
-            record()
-            text = stt_service.transcribe(str(RECORD_FILE))
-            if text == "":
-                print("未识别到语音。输入 /speak 重新录音，或直接输入文字。")
-                continue
-            run_turn(agent, config, text, tts_service, args.tts_stream)
+            text = recognize(stt_service)
+            if text:
+                run_turn(agent, config, text, tts_service, args.tts_stream)
         elif prompt:
             run_turn(agent, config, prompt, tts_service, args.tts_stream)
 
