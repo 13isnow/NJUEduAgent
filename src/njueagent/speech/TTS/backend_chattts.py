@@ -4,11 +4,13 @@
 
 import argparse
 import os
-from typing import Optional
+from typing import Optional, Dict
 from pathlib import Path
 import random
 from numba import jit
 import math
+from datetime import datetime
+from pathlib import Path
 
 import ChatTTS
 import lameenc
@@ -18,17 +20,22 @@ from tn.english.normalizer import Normalizer as EnglishNormalizer
 #from nemo_text_processing.text_normalization.normalize import Normalizer as EnglishNormalizer
 
 from .backend_base import TTSBackend
+from .utils import play_audio, save_json_one_line, load_json
 
+SPEAKER_FILE = Path(__file__).resolve().parents[4] / ".speaker.json"
 
+class TTS:
+    available_voices: Dict[str, Optional[str]] = dict()
 
-
-class TTS(TTSBackend):
     def __init__(self, parser: argparse.ArgumentParser):
 
-        args = self.add_extra_arguments(parser).parse_args()
+        #处理命令行参数
+        args, _ = self.add_extra_arguments(parser).parse_known_args()
         self.chat = ChatTTS.Chat()
-        self._load_normalizer(self.chat)
 
+        self._load_normalizer(self.chat)
+        
+        #加载模型
         loaded = False
         if os.path.isdir(args.custom_path) and args.source == "custom":
             loaded = self.chat.load(source="custom", custom_path=args.custom_path)
@@ -37,17 +44,37 @@ class TTS(TTSBackend):
         if not loaded:
             raise RuntimeError(f"failed to load ChatTTS model from source")
 
-        self.spk = args.spk if args.spk is not None else self.chat.sample_random_speaker()
+        #处理音色
+        self.available_voices = load_json(SPEAKER_FILE)
+        if args.spk_name == "random":
+            self.spk = self.chat.sample_random_speaker()
+            timestamp = datetime.now().astimezone().isoformat(timespec="microseconds")
+            save_json_one_line(SPEAKER_FILE, {timestamp: self.spk})
+        elif args.spk_name in self.available_voices:
+            self.spk = self.available_voices[args.spk_name]
+        else:
+            raise ValueError(f"Invalid speaker: {args.spk_name}. You can refer to avaliable speakers from '.speak.json'")
+        print(f"\nUsing speaker: {args.spk_name}\n\targs:{self.spk}")
+
+
+        #是否直接音频输出
+        def play_func(wavs: np.ndarray)->None:
+            return
+        self._play = play_audio if args.play else play_func
 
 
     def add_extra_arguments(self, parser: argparse.ArgumentParser)->argparse.ArgumentParser:
-        parser.add_argument("--source", type=str, default="local", help="source form [ huggingface(hf download), local(ckpt save to asset dir), custom(define) ]")
-        parser.add_argument("--custom_path", type=str, default="", help="custom defined model path(include asset ckpt dir)")
-        parser.add_argument("--spk", type=Optional[str], default=None, help="Speaker (empty to sample a random one)")
+        parser.add_argument("--source", type=str, default="custom", help="source form [ huggingface(hf download), local(ckpt save to asset dir), custom(define) ]")
+        parser.add_argument("--custom_path", type=str, default=str(Path(__file__).resolve().parents[4]), help="custom defined model path(include asset ckpt dir)")
+        parser.add_argument("--spk-name", type=str, default="random", help="Speaker (empty to sample a random one)")
+        parser.add_argument("--play", action="store_true", default=False, help="Play the generated audio")
         return parser
 
     def synthesize(self, text: str, stream: bool, output_file: str):
+
         wavs = self.chat.infer(text, stream=False, split_text=True,params_infer_code=ChatTTS.Chat.InferCodeParams(spk_emb=self.spk))
+
+        self._play(wavs)
 
         output_path = Path(output_file).expanduser().resolve()
         pcm = np.rint(np.clip(wavs[0], -1, 1) * 32767).astype("<i2").tobytes()
@@ -59,7 +86,6 @@ class TTS(TTSBackend):
 
         output_path.write_bytes(encoder.encode(pcm) + encoder.flush())
         return str(output_path)
-
 
     def _load_normalizer(self, chat: ChatTTS.Chat) -> None:
 
