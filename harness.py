@@ -20,8 +20,14 @@ from njueagent.env import load_local_env
 from njueagent.openai_compat import resolve_chat_model
 from njueagent.plugins import discover_plugins
 
+from njueagent.speech import TTSService, STTService
+import wave
+import sounddevice as sd
+
+
 ROOT = Path(__file__).resolve().parent
 WORKSPACE = ROOT
+RECORD_FILE = ROOT / "recording.wav" 
 
 
 def build_agent():
@@ -75,7 +81,8 @@ def message_text(message: AIMessage | ToolMessage) -> str:
     )
 
 
-def run_turn(agent, config: dict, prompt: str) -> bool:
+
+def run_turn(agent, config: dict, prompt: str, tts_service: TTSService | None=None) -> bool:
     """Run one turn and print viewer URLs plus the final response."""
     try:
         result = agent.invoke({"messages": [{"role": "user", "content": prompt}]}, config)
@@ -106,19 +113,49 @@ def run_turn(agent, config: dict, prompt: str) -> bool:
     )
     if final is not None:
         print(f"\nAI > {message_text(final)}")
+        if tts_service is not None:
+            tts_service.synthesize(message_text(final))
     return True
 
+
+def record(file_path: str = RECORD_FILE) -> None:
+    chunks = []
+    rate = int(sd.query_devices(kind="input")["default_samplerate"])
+    def collect(indata, *_):
+        chunks.append(bytes(indata))
+    input("按 Enter 开始录音")
+    with sd.RawInputStream(samplerate=rate, channels=1, dtype="int16", callback=collect):
+        input("正在录音，按 Enter 结束")
+
+    with wave.open(str(file_path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(rate)
+        wav.writeframes(b"".join(chunks))
+
+    print(f"已保存到 {file_path}")
 
 def main() -> None:
     """Run one request or an interactive multi-plugin conversation."""
     parser = argparse.ArgumentParser(description=__doc__)
+    #这里暂时让prompt参数在需要stt时充当文件路径(设计上单次运行应该只存在于测试中?)
     parser.add_argument("--prompt", help="Run one request and keep viewers alive")
-    args = parser.parse_args()
+    parser.add_argument("--stt", action="store_true", default=False, help="Enable speech-to-text for user input")
+    parser.add_argument("--tts", action="store_true", default=False, help="Enable text-to-speech for AI responses")
     agent, plugin_names = build_agent()
     print(f"已加载插件：{', '.join(plugin_names) if plugin_names else '无'}")
     config = {"configurable": {"thread_id": uuid4().hex}, "recursion_limit": 30}
+
+    args, _ = parser.parse_known_args()
+    tts_service = TTSService(parser) if args.tts else None
+    stt_service = STTService() if args.stt else None
+
+    
     if args.prompt:
-        if run_turn(agent, config, args.prompt):
+        #假定单次对话的prompt是文件路径
+        if stt_service is not None:
+            args.prompt = stt_service.transcribe(args.prompt)
+        if run_turn(agent, config, args.prompt, tts_service):
             input("\n查看器正在运行，按 Enter 结束。")
         return
     print("输入自然语言请求；/new 新建会话；/quit 退出。")
@@ -129,8 +166,18 @@ def main() -> None:
         if prompt == "/new":
             config["configurable"]["thread_id"] = uuid4().hex
             print("已开始新会话。")
+        elif prompt == "/speak":
+            if stt_service is None:
+                print("Launch with --stt to enable speech-to-text for chat.")
+                continue
+            record()
+            text = stt_service.transcribe(str(RECORD_FILE))
+            if text == "":
+                print("未识别到语音。输入 /speak 重新录音，或直接输入文字。")
+                continue
+            run_turn(agent, config, text, tts_service)
         elif prompt:
-            run_turn(agent, config, prompt)
+            run_turn(agent, config, prompt, tts_service)
 
 
 if __name__ == "__main__":
