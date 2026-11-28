@@ -20,10 +20,28 @@ class TTSService:
         backend_name = "backend_" + args.tts_backend
         module = importlib.import_module(f".{backend_name}", package=__package__)
         self.tts = module.TTS(parser)
+        self.avatar_output = None
+
+    def set_avatar_output(self, session):
+        """Route the existing PCM to the avatar instead of the local speaker."""
+        if not hasattr(self.tts, 'iter_audio'):
+            raise ValueError('数字人模式需要支持流式音频的 TTS 后端')
+        self.avatar_output = session
 
     def synthesize(self, text: str, output_file: str | None = None, stream: bool = False) -> str | None:
+        if self.avatar_output is not None:
+            speech = self.start_stream(output_file)
+            try:
+                speech.feed(text)
+                return speech.finish()
+            except BaseException:
+                speech.cancel()
+                raise
         return self.tts.synthesize(text, stream=stream, output_file=output_file)
 
     def start_stream(self, output_file: str | None = None):
         from ..streaming import StreamingSpeech
-        return StreamingSpeech(self.tts, output_file, play=self.tts.play_enabled)
+        avatar = self.avatar_output
+        return StreamingSpeech(self.tts, output_file, play=avatar is not None or self.tts.play_enabled,
+                               player_factory=avatar.player_factory if avatar else None,
+                               cancel_playback=avatar.interrupt if avatar else None)

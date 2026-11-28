@@ -84,13 +84,15 @@ class StreamingSpeech:
     Explicit exports write a partial MP3, renamed only after success.
     """
 
-    def __init__(self, backend, output_file: str | None = None, play: bool = False, player_factory=None):
+    def __init__(self, backend, output_file: str | None = None, play: bool = False, player_factory=None,
+                 cancel_playback=None):
         self.backend = backend
         self.output_path = Path(output_file).expanduser().resolve() if output_file is not None else None
         self.partial_path = (self.output_path.with_name(self.output_path.stem + '.partial.mp3')
                              if self.output_path is not None else None)
         self.play = play
         self.player_factory = player_factory
+        self.cancel_playback = cancel_playback
         self.sentences = SentenceBuffer(first_chunk_chars=getattr(backend, 'first_chunk_chars', 0))
         self.text_queue = Queue(maxsize=8)
         self.audio_queue = Queue(maxsize=12)
@@ -153,6 +155,8 @@ class StreamingSpeech:
 
     def cancel(self):
         self.stopped.set()
+        if self.cancel_playback:
+            self.cancel_playback()
         self.backend.interrupt()
         self.worker.join()
         if self.player:
@@ -165,6 +169,8 @@ class StreamingSpeech:
         if self.error is None:
             self.error = error
         self.stopped.set()
+        if self.cancel_playback:
+            self.cancel_playback()
         self.backend.interrupt()
 
     def _generate(self):
@@ -240,9 +246,12 @@ class StreamingSpeech:
                         factory = sd.RawOutputStream
                     stream = factory(samplerate=24000, channels=1, dtype='int16')
                     stream.start()
-                self._mark('first_playback_seconds')
+                if not getattr(stream, 'metric_name', None):
+                    self._mark('first_playback_seconds')
                 if stream.write(pcm):
                     self.metrics['underflows'] += 1
+                if getattr(stream, 'metric_name', None):
+                    self._mark(stream.metric_name)
         except Exception as error:
             self._fail(error)
         finally:

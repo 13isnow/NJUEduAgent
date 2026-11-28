@@ -1,0 +1,5 @@
+# Install alongside requirements.txt and requirements-tts-api.txt.
+# Only the LiveKit transport SDK is needed; the existing model and TTS stay in use.
+livekit>=1.2.1,<1.3
+livekit-api>=1.2.3,<2
+Pillow>=11,<13
