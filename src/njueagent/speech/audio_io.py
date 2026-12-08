@@ -24,14 +24,18 @@ class _Playback:
 
 
 class SoundDeviceAudio:
-    """Own independent input and output streams for the CLI session."""
+    """
+    负责音频的输入输出:
+        - 将输入的音频逐帧交给主循环
+        - 播放TTS生成的音频
+    """
 
-    def __init__(self, cfg: AudioIOCfg):
-        self._cfg = cfg
-        self.input_device = _device(cfg.input_device)
-        self.output_device = _device(cfg.output_device)
-        self._silence = bytes(cfg.frame_bytes)
-        self._capture: deque[tuple[int, MicFrame]] = deque(maxlen=cfg.capture_frames)
+    def __init__(self, audio_io_cfg: AudioIOCfg):
+        self._cfg = audio_io_cfg
+        self.input_device = _device(audio_io_cfg.input_device)
+        self.output_device = _device(audio_io_cfg.output_device)
+        self._silence = bytes(audio_io_cfg.frame_bytes)
+        self._capture: deque[tuple[int, MicFrame]] = deque(maxlen=audio_io_cfg.capture_frames)
         self._next_sequence = 0
         self._stack: ExitStack | None = None
         self._input = None
