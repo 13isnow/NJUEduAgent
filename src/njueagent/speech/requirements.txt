@@ -1,0 +1,5 @@
+# Additional requirements for the existing FunASR / ChatTTS environment.
+sounddevice>=0.5,<1
+webrtcvad-wheels>=2.0.14.post1,<3
+numpy
+scipy
