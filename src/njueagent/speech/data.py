@@ -15,7 +15,6 @@ class Event(Enum):
     START = auto()
     END = auto()
     TOO_SHORT = auto()
-    TOO_LONG = auto()
     INPUT_GAP = auto()
 
 

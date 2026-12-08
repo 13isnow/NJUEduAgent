@@ -19,21 +19,34 @@ class AudioIOCfg:
 
     @property
     def frame_samples(self) -> int:
+        """
+        每帧采样点数
+        """
         return self.sample_rate * self.frame_ms // 1000
 
     @property
     def frame_bytes(self) -> int:
+        """
+        每帧音频数据大小(单位字节), 
+        """
         return self.frame_samples * 2  # The wire format is mono PCM16.
 
 
 @dataclass
 class DetectorCfg:
+    #空闲时确认用户开口所需最少连续时间
     start_ms: int = field(default=60, metadata={"description": "Minimum duration of continuous detected speech required to confirm speech onset while idle."})
+    #打断agent所需连续开口时间
     interrupt_ms: int = field(default=200, metadata={"description": "Minimum duration of continuous detected speech required to confirm an interruption while the previous response is being processed or played."})
+    #确认用户说完所需最少连续时间
     silence_ms: int = field(default=600, metadata={"description": "Minimum duration of continuous non-speech required to mark the end of an utterance."})
+    #开口前的一小段音频, 用于避免切掉字头
     preroll_ms: int = field(default=200, metadata={"description": "Maximum duration of buffered audio to retain before the first frame of the speech sequence that triggered onset detection."})
+    #一句话至少所需时间
     min_voice_ms: int = field(default=120, metadata={"description": "Minimum cumulative duration of detected speech required to accept an utterance. Speech frames need not be consecutive."})
-    max_turn_ms: int = field(default=20_000, metadata={"description": "Maximum utterance duration, including pauses but excluding pre-roll. An utterance is discarded if it reaches this limit before its end is detected."})
+    #一句话最长允许时间
+    max_turn_ms: int = field(default=60_000, metadata={"description": "Maximum utterance duration, including pauses but excluding pre-roll. An utterance is discarded if it reaches this limit before its end is detected."})
+    #尾部保留
     tail_ms: int = field(default=100, metadata={"description": "Maximum trailing silence retained in the accepted utterance."})
 
 
